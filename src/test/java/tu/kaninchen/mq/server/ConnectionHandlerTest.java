@@ -10,6 +10,7 @@ import tu.kaninchen.mq.broker.exception.BrokerException;
 import tu.kaninchen.mq.broker.api.Delivery;
 import tu.kaninchen.mq.broker.core.exchange.ExchangeType;
 import tu.kaninchen.mq.broker.api.PublishResult;
+import tu.kaninchen.mq.broker.model.BrokerResourceName;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -196,40 +197,39 @@ class ConnectionHandlerTest {
         Consumer<Delivery> onDelivery;
 
         @Override
-        public CompletionStage<Void> declareQueue(String queue) {
+        public CompletionStage<Void> declareQueue(BrokerResourceName queue) {
             return recordCall("declareQueue", queue);
         }
 
         @Override
-        public CompletionStage<Void> deleteQueue(String queue) {
+        public CompletionStage<Void> removeQueue(BrokerResourceName queue) {
             return recordCall("deleteQueue", queue);
         }
 
         @Override
-        public CompletionStage<Void> declareExchange(String exchange, ExchangeType type) {
+        public CompletionStage<Void> declareExchange(BrokerResourceName exchange, ExchangeType type) {
             return recordCall("declareExchange", exchange, type);
         }
 
         @Override
-        public CompletionStage<Void> deleteExchange(String exchange) {
+        public CompletionStage<Void> removeExchange(BrokerResourceName exchange) {
             return recordCall("deleteExchange", exchange);
         }
 
         @Override
-        public CompletionStage<Void> bind(String exchange, String queue, String bindingKey) {
+        public CompletionStage<Void> bind(BrokerResourceName exchange, BrokerResourceName queue, String bindingKey) {
             return recordCall("bind", exchange, queue, bindingKey);
         }
 
         @Override
-        public CompletionStage<PublishResult> publish(String exchange, String routingKey, byte[] body) {
+        public CompletionStage<PublishResult> publish(BrokerResourceName exchange, String routingKey, byte[] body) {
             calls.add(List.of("publish", exchange, routingKey));
             publishedBody = body;
             return publication;
         }
 
         @Override
-        public CompletionStage<Void> subscribe(
-                String sessionId, String subscriptionId, String queue, int prefetch, Consumer<Delivery> onDelivery) {
+        public CompletionStage<Void> subscribe(String sessionId, String subscriptionId, BrokerResourceName queue, int prefetch, Consumer<Delivery> onDelivery) {
             this.onDelivery = onDelivery;
             return recordCall("subscribe", sessionId, subscriptionId, queue, prefetch);
         }

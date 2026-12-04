@@ -15,10 +15,12 @@ import tu.kaninchen.mq.broker.api.Broker;
 import tu.kaninchen.mq.broker.exception.BrokerException;
 import tu.kaninchen.mq.broker.api.Delivery;
 import tu.kaninchen.mq.broker.api.PublishResult;
+import tu.kaninchen.mq.broker.model.BrokerResourceName;
 
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.RejectedExecutionException;
@@ -88,20 +90,23 @@ public class ConnectionHandler extends SimpleChannelInboundHandler<ByteBuf> {
     }
 
     private CompletionStage<?> invokeBroker(ChannelHandlerContext ctx, BrokerInterfaceDto command) {
-        return switch (command) {
-            case BrokerInterfaceDto.DeclareQueue cmd -> broker.declareQueue(cmd.queue());
-            case BrokerInterfaceDto.DeleteQueue cmd -> broker.deleteQueue(cmd.queue());
-            case BrokerInterfaceDto.DeclareExchange cmd -> broker.declareExchange(cmd.exchange(), cmd.exchangeType());
-            case BrokerInterfaceDto.DeleteExchange cmd -> broker.deleteExchange(cmd.exchange());
-            case BrokerInterfaceDto.Bind cmd -> broker.bind(cmd.exchange(), cmd.queue(), cmd.bindingKey());
-            case BrokerInterfaceDto.Publish cmd -> broker.publish(cmd.exchange(), cmd.routingKey(), cmd.body());
-            case BrokerInterfaceDto.Subscribe cmd -> broker.subscribe(
-                    connectionId, cmd.subscriptionId(), cmd.queue(), cmd.prefetch(),
-                    delivery -> sendDelivery(ctx, cmd.subscriptionId(), delivery));
-            case BrokerInterfaceDto.Ack cmd -> broker.ack(connectionId, cmd.deliveryTag());
-            case BrokerInterfaceDto.Nack cmd -> broker.nack(connectionId, cmd.deliveryTag(), cmd.requeue());
-            case BrokerInterfaceDto.Ping ignored -> throw new IllegalStateException("PING is handled by the server");
-        };
+        try {
+            return switch (command) {
+                case BrokerInterfaceDto.DeclareQueue cmd -> broker.declareQueue(new BrokerResourceName(cmd.queue()));
+                case BrokerInterfaceDto.DeleteQueue cmd -> broker.removeQueue(new BrokerResourceName(cmd.queue()));
+                case BrokerInterfaceDto.DeclareExchange cmd -> broker.declareExchange(new BrokerResourceName(cmd.exchange()), cmd.exchangeType());
+                case BrokerInterfaceDto.DeleteExchange cmd -> broker.removeExchange(new BrokerResourceName(cmd.exchange()));
+                case BrokerInterfaceDto.Bind cmd -> broker.bind(new BrokerResourceName(cmd.exchange()), new BrokerResourceName(cmd.queue()), cmd.bindingKey());
+                case BrokerInterfaceDto.Publish cmd -> broker.publish(new BrokerResourceName(cmd.exchange()), cmd.routingKey(), cmd.body());
+                case BrokerInterfaceDto.Subscribe cmd -> broker.subscribe(connectionId, cmd.subscriptionId(),
+                    new BrokerResourceName(cmd.queue()), cmd.prefetch(), delivery -> sendDelivery(ctx, cmd.subscriptionId(), delivery));
+                case BrokerInterfaceDto.Ack cmd -> broker.ack(connectionId, cmd.deliveryTag());
+                case BrokerInterfaceDto.Nack cmd -> broker.nack(connectionId, cmd.deliveryTag(), cmd.requeue());
+                case BrokerInterfaceDto.Ping ignored -> throw new IllegalStateException("PING is handled by the server");
+            };
+        } catch (BrokerException exception) {
+            return CompletableFuture.failedFuture(exception);
+        }
     }
 
     private void complete(ChannelHandlerContext ctx, String requestId, CompletionStage<?> operation) {
