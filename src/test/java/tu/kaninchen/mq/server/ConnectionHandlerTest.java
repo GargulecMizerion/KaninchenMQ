@@ -6,10 +6,11 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tu.kaninchen.mq.broker.api.Broker;
-import tu.kaninchen.mq.broker.api.BrokerException;
+import tu.kaninchen.mq.broker.exception.BrokerException;
 import tu.kaninchen.mq.broker.api.Delivery;
-import tu.kaninchen.mq.broker.api.ExchangeType;
+import tu.kaninchen.mq.broker.core.exchange.ExchangeType;
 import tu.kaninchen.mq.broker.api.PublishResult;
+import tu.kaninchen.mq.broker.model.BrokerResourceName;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -88,11 +89,11 @@ class ConnectionHandlerTest {
                 """);
 
         assertEquals(List.of(
-                List.of("declareQueue", "orders.created"),
-                List.of("declareExchange", "orders", ExchangeType.DIRECT),
-                List.of("bind", "orders", "orders.created", "order.created"),
-                List.of("deleteQueue", "orders.created"),
-                List.of("deleteExchange", "orders")
+                List.of("declareQueue", new BrokerResourceName("orders.created")),
+                List.of("declareExchange", new BrokerResourceName("orders"), ExchangeType.DIRECT),
+                List.of("bind", new BrokerResourceName("orders"), new BrokerResourceName("orders.created"), "order.created"),
+                List.of("deleteQueue", new BrokerResourceName("orders.created")),
+                List.of("deleteExchange", new BrokerResourceName("orders"))
         ), broker.calls);
         for (String requestId : List.of("q1", "e1", "b1", "q2", "e2")) {
             assertReply("{\"type\":\"OK\",\"requestId\":\"%s\"}".formatted(requestId));
@@ -108,7 +109,7 @@ class ConnectionHandlerTest {
                 {"type":"PING","requestId":"ping1"}
                 """);
 
-        assertEquals(List.of(List.of("publish", "orders", "order.created")), broker.calls);
+        assertEquals(List.of(List.of("publish", new BrokerResourceName("orders"), "order.created")), broker.calls);
         assertArrayEquals(new byte[]{0, (byte) 255}, broker.publishedBody);
         assertReply("{\"type\":\"PONG\",\"requestId\":\"ping1\"}");
         assertNull(channel.readOutbound());
@@ -153,7 +154,7 @@ class ConnectionHandlerTest {
         channel.close();
 
         assertEquals(List.of(
-                List.of("subscribe", "c-test", "reader", "orders.created", 1),
+                List.of("subscribe", "c-test", "reader", new BrokerResourceName("orders.created"), 1),
                 List.of("ack", "c-test", 17L),
                 List.of("nack", "c-test", 18L, true),
                 List.of("closeSession", "c-test")
@@ -196,40 +197,39 @@ class ConnectionHandlerTest {
         Consumer<Delivery> onDelivery;
 
         @Override
-        public CompletionStage<Void> declareQueue(String queue) {
+        public CompletionStage<Void> declareQueue(BrokerResourceName queue) {
             return recordCall("declareQueue", queue);
         }
 
         @Override
-        public CompletionStage<Void> deleteQueue(String queue) {
+        public CompletionStage<Void> removeQueue(BrokerResourceName queue) {
             return recordCall("deleteQueue", queue);
         }
 
         @Override
-        public CompletionStage<Void> declareExchange(String exchange, ExchangeType type) {
+        public CompletionStage<Void> declareExchange(BrokerResourceName exchange, ExchangeType type) {
             return recordCall("declareExchange", exchange, type);
         }
 
         @Override
-        public CompletionStage<Void> deleteExchange(String exchange) {
+        public CompletionStage<Void> removeExchange(BrokerResourceName exchange) {
             return recordCall("deleteExchange", exchange);
         }
 
         @Override
-        public CompletionStage<Void> bind(String exchange, String queue, String bindingKey) {
+        public CompletionStage<Void> bind(BrokerResourceName exchange, BrokerResourceName queue, String bindingKey) {
             return recordCall("bind", exchange, queue, bindingKey);
         }
 
         @Override
-        public CompletionStage<PublishResult> publish(String exchange, String routingKey, byte[] body) {
+        public CompletionStage<PublishResult> publish(BrokerResourceName exchange, String routingKey, byte[] body) {
             calls.add(List.of("publish", exchange, routingKey));
             publishedBody = body;
             return publication;
         }
 
         @Override
-        public CompletionStage<Void> subscribe(
-                String sessionId, String subscriptionId, String queue, int prefetch, Consumer<Delivery> onDelivery) {
+        public CompletionStage<Void> subscribe(String sessionId, String subscriptionId, BrokerResourceName queue, int prefetch, Consumer<Delivery> onDelivery) {
             this.onDelivery = onDelivery;
             return recordCall("subscribe", sessionId, subscriptionId, queue, prefetch);
         }
