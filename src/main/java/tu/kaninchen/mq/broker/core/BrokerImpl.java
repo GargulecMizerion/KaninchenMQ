@@ -52,7 +52,7 @@ public class BrokerImpl implements Broker {
             );
         }
         return CompletableFuture.runAsync(() -> {
-            Optional<Queue> queueOptional = brokerState.removeQueue(queueName);
+            Optional<Queue> queueOptional = brokerState.getQueue(queueName);
             if (queueOptional.isEmpty()) {
                 throw new BrokerException(BrokerException.Code.QUEUE_NOT_FOUND);
             }

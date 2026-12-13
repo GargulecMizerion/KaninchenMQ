@@ -89,11 +89,11 @@ class ConnectionHandlerTest {
                 """);
 
         assertEquals(List.of(
-                List.of("declareQueue", "orders.created"),
-                List.of("declareExchange", "orders", ExchangeType.DIRECT),
-                List.of("bind", "orders", "orders.created", "order.created"),
-                List.of("deleteQueue", "orders.created"),
-                List.of("deleteExchange", "orders")
+                List.of("declareQueue", new BrokerResourceName("orders.created")),
+                List.of("declareExchange", new BrokerResourceName("orders"), ExchangeType.DIRECT),
+                List.of("bind", new BrokerResourceName("orders"), new BrokerResourceName("orders.created"), "order.created"),
+                List.of("deleteQueue", new BrokerResourceName("orders.created")),
+                List.of("deleteExchange", new BrokerResourceName("orders"))
         ), broker.calls);
         for (String requestId : List.of("q1", "e1", "b1", "q2", "e2")) {
             assertReply("{\"type\":\"OK\",\"requestId\":\"%s\"}".formatted(requestId));
@@ -109,7 +109,7 @@ class ConnectionHandlerTest {
                 {"type":"PING","requestId":"ping1"}
                 """);
 
-        assertEquals(List.of(List.of("publish", "orders", "order.created")), broker.calls);
+        assertEquals(List.of(List.of("publish", new BrokerResourceName("orders"), "order.created")), broker.calls);
         assertArrayEquals(new byte[]{0, (byte) 255}, broker.publishedBody);
         assertReply("{\"type\":\"PONG\",\"requestId\":\"ping1\"}");
         assertNull(channel.readOutbound());
@@ -154,7 +154,7 @@ class ConnectionHandlerTest {
         channel.close();
 
         assertEquals(List.of(
-                List.of("subscribe", "c-test", "reader", "orders.created", 1),
+                List.of("subscribe", "c-test", "reader", new BrokerResourceName("orders.created"), 1),
                 List.of("ack", "c-test", 17L),
                 List.of("nack", "c-test", 18L, true),
                 List.of("closeSession", "c-test")
