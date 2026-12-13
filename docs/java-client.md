@@ -1,6 +1,16 @@
 # Klient Java dla producenta
 
-`tu.kaninchen.mq.client.KaninchenClient` obsługuje część protokołu używaną przez producenta: `PING`, deklarowanie i usuwanie kolejek oraz exchange'ów, bindingi i `PUBLISH`. Na razie klasa jest w artefakcie `kaninchen-mq`; nie ma osobnego modułu Maven dla klienta.
+`tu.kaninchen.mq.client.KaninchenClient` obsługuje część protokołu używaną przez producenta: `PING`, deklarowanie i usuwanie kolejek oraz exchange'ów, bindingi i `PUBLISH`. Klient jest dostępny jako osobny artefakt Maven `org.chapi:kaninchen-mq-client:1.0-SNAPSHOT`.
+
+Z katalogu repozytorium `mvn verify` buduje i testuje oba moduły. `mvn -pl client -am package` tworzy sam JAR klienta w `client/target/kaninchen-mq-client-1.0-SNAPSHOT.jar`. Aby użyć go jako zależności w innym lokalnym projekcie, wykonaj `mvn -pl client -am install`, a potem dodaj:
+
+```xml
+<dependency>
+    <groupId>org.chapi</groupId>
+    <artifactId>kaninchen-mq-client</artifactId>
+    <version>1.0-SNAPSHOT</version>
+</dependency>
+```
 
 ```java
 import tu.kaninchen.mq.client.ExchangeType;
