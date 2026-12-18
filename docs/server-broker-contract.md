@@ -1,6 +1,6 @@
 # Kontrakt między serwerem TCP a rdzeniem KaninchenMQ
 
-Serwer nasłuchuje domyślnie na porcie TCP `5680` i rozpoznaje wszystkie opisane tu polecenia. `Main` uruchamia obecnie serwer z działającym `PING`. Aby włączyć operacje rdzenia, przekaż jego implementację przez `new BrokerServer(broker)`.
+Serwer nasłuchuje domyślnie na porcie TCP `5680` i rozpoznaje wszystkie opisane tu polecenia. `Main` przekazuje do serwera `BrokerImpl`, więc deklarowanie zasobów, bindingi i publikowanie działają przez TCP. Subskrypcje, ACK/NACK i trwałość stanu nie są jeszcze zaimplementowane w rdzeniu. Poniższe opisy tych funkcji przedstawiają zamierzony kontrakt, a nie obecne możliwości.
 
 ## Granica między warstwami
 

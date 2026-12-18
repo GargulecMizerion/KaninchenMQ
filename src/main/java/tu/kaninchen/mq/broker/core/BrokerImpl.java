@@ -1,5 +1,7 @@
 package tu.kaninchen.mq.broker.core;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tu.kaninchen.mq.broker.api.Broker;
 import tu.kaninchen.mq.broker.api.Delivery;
 import tu.kaninchen.mq.broker.api.PublishResult;
@@ -22,6 +24,7 @@ import java.util.function.Consumer;
 
 public class BrokerImpl implements Broker {
 
+    private static final Logger log = LoggerFactory.getLogger(BrokerImpl.class);
     private final Executor brokerExecutor;
     private final BrokerState brokerState;
     private long nextMessageId = 1L;
@@ -134,6 +137,7 @@ public class BrokerImpl implements Broker {
             if (matchingQueues.isEmpty()) {
                 return new PublishResult(0);
             }
+            log.info(new String(body));
             Message message = new Message(nextMessageId++, body);
             matchingQueues.forEach(queue -> queue.enqueue(message));
             return new PublishResult(matchingQueues.size());
@@ -157,6 +161,6 @@ public class BrokerImpl implements Broker {
 
     @Override
     public CompletionStage<Void> closeSession(String sessionId) {
-        return null;
+        return CompletableFuture.completedFuture(null);
     }
 }

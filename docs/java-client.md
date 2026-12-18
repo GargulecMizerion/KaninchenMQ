@@ -34,4 +34,4 @@ Każda metoda zwraca `CompletionStage`, więc wiele żądań może oczekiwać r�
 
 Błąd `ERROR` z brokera kończy żądanie wyjątkiem `BrokerErrorException`, który udostępnia `code()`. Timeout kończy je `TimeoutException`, a zerwane połączenie lub zamknięcie klienta kończy oczekujące żądania błędem I/O. Niepoprawna odpowiedź protokołu kończy połączenie `ProtocolException`. Przy użyciu `join()` te błędy są opakowane w `CompletionException`.
 
-Klient nie obsługuje jeszcze `SUBSCRIBE`, `DELIVERY`, `ACK` ani `NACK`. Ponadto obecny `Main` uruchamia serwer bez implementacji brokera, dlatego przykład wymaga serwera z podpiętym `Broker`.
+Klient nie obsługuje jeszcze `SUBSCRIBE`, `DELIVERY`, `ACK` ani `NACK`. Obecny `Main` uruchamia serwer z implementacją brokera, więc przykład działa z serwerem uruchomionym na porcie 5680. Rdzeń przechowuje stan tylko w pamięci; po restarcie wiadomości i deklaracje znikają.
