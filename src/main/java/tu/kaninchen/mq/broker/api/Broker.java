@@ -2,6 +2,8 @@ package tu.kaninchen.mq.broker.api;
 
 import tu.kaninchen.mq.broker.core.exchange.ExchangeType;
 import tu.kaninchen.mq.broker.model.BrokerResourceName;
+import tu.kaninchen.mq.broker.model.SessionId;
+import tu.kaninchen.mq.broker.model.SubscriptionId;
 
 import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
@@ -17,9 +19,8 @@ public interface Broker {
     CompletionStage<Void> removeExchange(BrokerResourceName exchange);
     CompletionStage<Void> bind(BrokerResourceName exchange, BrokerResourceName queue, String bindingKey);
     CompletionStage<PublishResult> publish(BrokerResourceName exchange, String routingKey, byte[] body);
-    CompletionStage<Void> subscribe(String sessionId, String subscriptionId, BrokerResourceName queue,
-                                    int prefetch, Consumer<Delivery> onDelivery);
-    CompletionStage<Void> ack(String sessionId, long deliveryTag);
-    CompletionStage<Void> nack(String sessionId, long deliveryTag, boolean requeue);
-    CompletionStage<Void> closeSession(String sessionId);
+    CompletionStage<Void> subscribe(SessionId sessionId, SubscriptionId subscriptionId, BrokerResourceName queue, int prefetch, Consumer<Delivery> onDelivery);
+    CompletionStage<Void> ack(SessionId sessionId, long deliveryTag);
+    CompletionStage<Void> nack(SessionId sessionId, long deliveryTag, boolean requeue);
+    CompletionStage<Void> closeSession(SessionId sessionId);
 }

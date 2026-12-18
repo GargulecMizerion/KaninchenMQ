@@ -13,7 +13,9 @@ public final class BrokerException extends RuntimeException {
         INVALID_RESOURCE_NAME,
         INVALID_RESOURCE_NAME_LENGTH,
         INVALID_BINDING_KEY,
-        INVALID_MESSAGE
+        INVALID_MESSAGE,
+        INVALID_SESSION_ID,
+        INVALID_SUBSCRIPTION_ID
     }
 
     private final Code code;

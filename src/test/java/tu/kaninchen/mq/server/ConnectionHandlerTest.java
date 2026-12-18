@@ -11,6 +11,8 @@ import tu.kaninchen.mq.broker.api.Delivery;
 import tu.kaninchen.mq.broker.core.exchange.ExchangeType;
 import tu.kaninchen.mq.broker.api.PublishResult;
 import tu.kaninchen.mq.broker.model.BrokerResourceName;
+import tu.kaninchen.mq.broker.model.SessionId;
+import tu.kaninchen.mq.broker.model.SubscriptionId;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -154,10 +156,10 @@ class ConnectionHandlerTest {
         channel.close();
 
         assertEquals(List.of(
-                List.of("subscribe", "c-test", "reader", new BrokerResourceName("orders.created"), 1),
-                List.of("ack", "c-test", 17L),
-                List.of("nack", "c-test", 18L, true),
-                List.of("closeSession", "c-test")
+            List.of("subscribe", new SessionId("c-test"), new SubscriptionId("reader"), new BrokerResourceName("orders.created"), 1),
+            List.of("ack", new SessionId("c-test"), 17L),
+            List.of("nack", new SessionId("c-test"), 18L, true),
+            List.of("closeSession", new SessionId("c-test"))
         ), broker.calls);
     }
 
@@ -229,23 +231,23 @@ class ConnectionHandlerTest {
         }
 
         @Override
-        public CompletionStage<Void> subscribe(String sessionId, String subscriptionId, BrokerResourceName queue, int prefetch, Consumer<Delivery> onDelivery) {
+        public CompletionStage<Void> subscribe(SessionId sessionId, SubscriptionId subscriptionId, BrokerResourceName queue, int prefetch, Consumer<Delivery> onDelivery) {
             this.onDelivery = onDelivery;
             return recordCall("subscribe", sessionId, subscriptionId, queue, prefetch);
         }
 
         @Override
-        public CompletionStage<Void> ack(String sessionId, long deliveryTag) {
+        public CompletionStage<Void> ack(SessionId sessionId, long deliveryTag) {
             return recordCall("ack", sessionId, deliveryTag);
         }
 
         @Override
-        public CompletionStage<Void> nack(String sessionId, long deliveryTag, boolean requeue) {
+        public CompletionStage<Void> nack(SessionId sessionId, long deliveryTag, boolean requeue) {
             return recordCall("nack", sessionId, deliveryTag, requeue);
         }
 
         @Override
-        public CompletionStage<Void> closeSession(String sessionId) {
+        public CompletionStage<Void> closeSession(SessionId sessionId) {
             return recordCall("closeSession", sessionId);
         }
 

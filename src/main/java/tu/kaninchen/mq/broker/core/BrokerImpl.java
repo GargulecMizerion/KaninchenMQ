@@ -8,8 +8,11 @@ import tu.kaninchen.mq.broker.core.exchange.Exchange;
 import tu.kaninchen.mq.broker.core.exchange.ExchangeType;
 import tu.kaninchen.mq.broker.core.queue.Message;
 import tu.kaninchen.mq.broker.core.queue.Queue;
+import tu.kaninchen.mq.broker.core.subscription.SubscriptionState;
 import tu.kaninchen.mq.broker.exception.BrokerException;
 import tu.kaninchen.mq.broker.model.BrokerResourceName;
+import tu.kaninchen.mq.broker.model.SessionId;
+import tu.kaninchen.mq.broker.model.SubscriptionId;
 
 import java.util.Optional;
 import java.util.Set;
@@ -24,11 +27,14 @@ public class BrokerImpl implements Broker {
 
     private final Executor brokerExecutor;
     private final BrokerState brokerState;
+    private final SubscriptionState subscriptionState;
     private long nextMessageId = 1L;
+    private long nextDeliveryTag = 1L;
 
-    public BrokerImpl(BrokerState brokerState) {
+    public BrokerImpl(BrokerState brokerState, SubscriptionState subscriptionState) {
         this.brokerExecutor = Executors.newSingleThreadExecutor();
         this.brokerState = brokerState;
+        this.subscriptionState = subscriptionState;
     }
 
     @Override
@@ -141,22 +147,22 @@ public class BrokerImpl implements Broker {
     }
 
     @Override
-    public CompletionStage<Void> subscribe(String sessionId, String subscriptionId, BrokerResourceName queue, int prefetch, Consumer<Delivery> onDelivery) {
+    public CompletionStage<Void> subscribe(SessionId sessionId, SubscriptionId subscriptionId, BrokerResourceName queue, int prefetch, Consumer<Delivery> onDelivery) {
         return null;
     }
 
     @Override
-    public CompletionStage<Void> ack(String sessionId, long deliveryTag) {
+    public CompletionStage<Void> ack(SessionId sessionId, long deliveryTag) {
         return null;
     }
 
     @Override
-    public CompletionStage<Void> nack(String sessionId, long deliveryTag, boolean requeue) {
+    public CompletionStage<Void> nack(SessionId sessionId, long deliveryTag, boolean requeue) {
         return null;
     }
 
     @Override
-    public CompletionStage<Void> closeSession(String sessionId) {
+    public CompletionStage<Void> closeSession(SessionId sessionId) {
         return null;
     }
 }

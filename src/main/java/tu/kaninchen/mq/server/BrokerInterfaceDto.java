@@ -1,6 +1,7 @@
 package tu.kaninchen.mq.server;
 
 import tu.kaninchen.mq.broker.core.exchange.ExchangeType;
+import tu.kaninchen.mq.broker.model.SubscriptionId;
 
 /** Polecenia klienta po zdekodowaniu ramki JSON przez serwer TCP. */
 public sealed interface BrokerInterfaceDto {
